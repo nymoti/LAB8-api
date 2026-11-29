@@ -1,0 +1,336 @@
+﻿{
+    "variable":  [
+                     {
+                         "key":  "base_url",
+                         "value":  "http://127.0.0.1:8000"
+                     },
+                     {
+                         "key":  "category_id",
+                         "value":  "2"
+                     },
+                     {
+                         "key":  "product_id",
+                         "value":  ""
+                     }
+                 ],
+    "info":  {
+                 "description":  "Demarrer php artisan serve. Definir category_id avec un ID existant. Executer les requetes dans l ordre. Seul le produit cree par la collection est modifie et supprime. La page 2 peut etre vide.",
+                 "name":  "LAB8-Laravel-Products-API",
+                 "schema":  "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+             },
+    "item":  [
+                 {
+                     "request":  {
+                                     "method":  "GET",
+                                     "url":  "{{base_url}}/api/products",
+                                     "header":  [
+                                                    {
+                                                        "key":  "Accept",
+                                                        "value":  "application/json"
+                                                    }
+                                                ]
+                                 },
+                     "name":  "01 Liste",
+                     "event":  [
+                                   {
+                                       "script":  {
+                                                      "exec":  [
+                                                                   "pm.test(\"HTTP 200\", () =\u003e pm.response.to.have.status(200));",
+                                                                   "pm.test(\"Pagination\", () =\u003e { const j=pm.response.json(); pm.expect(j.data).to.be.an(\"array\"); pm.expect(j.meta.per_page).to.eql(10); });"
+                                                               ],
+                                                      "type":  "text/javascript"
+                                                  },
+                                       "listen":  "test"
+                                   }
+                               ]
+                 },
+                 {
+                     "request":  {
+                                     "method":  "GET",
+                                     "url":  "{{base_url}}/api/products?page=2",
+                                     "header":  [
+                                                    {
+                                                        "key":  "Accept",
+                                                        "value":  "application/json"
+                                                    }
+                                                ]
+                                 },
+                     "name":  "02 Pagination page 2",
+                     "event":  [
+                                   {
+                                       "script":  {
+                                                      "exec":  [
+                                                                   "pm.test(\"HTTP 200\", () =\u003e pm.response.to.have.status(200));",
+                                                                   "pm.test(\"Page 2\", () =\u003e pm.expect(pm.response.json().meta.current_page).to.eql(2));"
+                                                               ],
+                                                      "type":  "text/javascript"
+                                                  },
+                                       "listen":  "test"
+                                   }
+                               ]
+                 },
+                 {
+                     "request":  {
+                                     "method":  "GET",
+                                     "url":  "{{base_url}}/api/products?page=1\u0026sort=price\u0026direction=desc",
+                                     "header":  [
+                                                    {
+                                                        "key":  "Accept",
+                                                        "value":  "application/json"
+                                                    }
+                                                ]
+                                 },
+                     "name":  "03 Tri prix decroissant",
+                     "event":  [
+                                   {
+                                       "script":  {
+                                                      "exec":  [
+                                                                   "pm.test(\"HTTP 200\", () =\u003e pm.response.to.have.status(200));",
+                                                                   "pm.test(\"Tri\", () =\u003e { const a=pm.response.json().data.map(p=\u003eNumber(p.price)); for(let i=1;i\u003ca.length;i++) pm.expect(a[i]).to.be.at.most(a[i-1]); });"
+                                                               ],
+                                                      "type":  "text/javascript"
+                                                  },
+                                       "listen":  "test"
+                                   }
+                               ]
+                 },
+                 {
+                     "request":  {
+                                     "method":  "GET",
+                                     "url":  "{{base_url}}/api/products?name=produit",
+                                     "header":  [
+                                                    {
+                                                        "key":  "Accept",
+                                                        "value":  "application/json"
+                                                    }
+                                                ]
+                                 },
+                     "name":  "04 Filtrage nom",
+                     "event":  [
+                                   {
+                                       "script":  {
+                                                      "exec":  [
+                                                                   "pm.test(\"HTTP 200\", () =\u003e pm.response.to.have.status(200));",
+                                                                   "pm.test(\"Nom\", () =\u003e pm.response.json().data.forEach(p=\u003epm.expect(p.name.toLowerCase()).to.include(\"produit\")));"
+                                                               ],
+                                                      "type":  "text/javascript"
+                                                  },
+                                       "listen":  "test"
+                                   }
+                               ]
+                 },
+                 {
+                     "request":  {
+                                     "method":  "GET",
+                                     "url":  "{{base_url}}/api/products?price_min=10\u0026price_max=100",
+                                     "header":  [
+                                                    {
+                                                        "key":  "Accept",
+                                                        "value":  "application/json"
+                                                    }
+                                                ]
+                                 },
+                     "name":  "05 Filtrage prix",
+                     "event":  [
+                                   {
+                                       "script":  {
+                                                      "exec":  [
+                                                                   "pm.test(\"HTTP 200\", () =\u003e pm.response.to.have.status(200));",
+                                                                   "pm.test(\"Prix\", () =\u003e pm.response.json().data.forEach(p=\u003epm.expect(Number(p.price)).to.be.within(10,100)));"
+                                                               ],
+                                                      "type":  "text/javascript"
+                                                  },
+                                       "listen":  "test"
+                                   }
+                               ]
+                 },
+                 {
+                     "request":  {
+                                     "body":  {
+                                                  "raw":  "{\"name\":\"Nouveau produit\",\"description\":\"Description test\",\"price\":49.90,\"quantity\":5,\"category_id\":{{category_id}}}",
+                                                  "options":  {
+                                                                  "raw":  {
+                                                                              "language":  "json"
+                                                                          }
+                                                              },
+                                                  "mode":  "raw"
+                                              },
+                                     "method":  "POST",
+                                     "url":  "{{base_url}}/api/products",
+                                     "header":  [
+                                                    {
+                                                        "key":  "Accept",
+                                                        "value":  "application/json"
+                                                    },
+                                                    {
+                                                        "key":  "Content-Type",
+                                                        "value":  "application/json"
+                                                    }
+                                                ]
+                                 },
+                     "name":  "06 Creer",
+                     "event":  [
+                                   {
+                                       "script":  {
+                                                      "exec":  [
+                                                                   "pm.test(\"HTTP 201\", () =\u003e pm.response.to.have.status(201));",
+                                                                   "if(pm.response.code===201) { const p=pm.response.json().data; pm.collectionVariables.set(\"product_id\",p.id); pm.test(\"Categorie\",()=\u003epm.expect(p.category_id).to.eql(Number(pm.collectionVariables.get(\"category_id\")))); }"
+                                                               ],
+                                                      "type":  "text/javascript"
+                                                  },
+                                       "listen":  "test"
+                                   }
+                               ]
+                 },
+                 {
+                     "request":  {
+                                     "method":  "GET",
+                                     "url":  "{{base_url}}/api/products/{{product_id}}",
+                                     "header":  [
+                                                    {
+                                                        "key":  "Accept",
+                                                        "value":  "application/json"
+                                                    }
+                                                ]
+                                 },
+                     "name":  "07 Consulter",
+                     "event":  [
+                                   {
+                                       "script":  {
+                                                      "exec":  [
+                                                                   "pm.test(\"HTTP 200\", () =\u003e pm.response.to.have.status(200));",
+                                                                   "pm.test(\"Identifiant\",()=\u003epm.expect(pm.response.json().data.id).to.eql(Number(pm.collectionVariables.get(\"product_id\"))));"
+                                                               ],
+                                                      "type":  "text/javascript"
+                                                  },
+                                       "listen":  "test"
+                                   }
+                               ]
+                 },
+                 {
+                     "request":  {
+                                     "body":  {
+                                                  "raw":  "{\"name\":\"Produit modifie\",\"price\":59.90,\"quantity\":8}",
+                                                  "options":  {
+                                                                  "raw":  {
+                                                                              "language":  "json"
+                                                                          }
+                                                              },
+                                                  "mode":  "raw"
+                                              },
+                                     "method":  "PATCH",
+                                     "url":  "{{base_url}}/api/products/{{product_id}}",
+                                     "header":  [
+                                                    {
+                                                        "key":  "Accept",
+                                                        "value":  "application/json"
+                                                    },
+                                                    {
+                                                        "key":  "Content-Type",
+                                                        "value":  "application/json"
+                                                    }
+                                                ]
+                                 },
+                     "name":  "08 Modifier",
+                     "event":  [
+                                   {
+                                       "script":  {
+                                                      "exec":  [
+                                                                   "pm.test(\"HTTP 200\", () =\u003e pm.response.to.have.status(200));",
+                                                                   "pm.test(\"Modification\",()=\u003e{const p=pm.response.json().data; pm.expect(p.name).to.eql(\"Produit modifie\"); pm.expect(Number(p.price)).to.eql(59.90); });"
+                                                               ],
+                                                      "type":  "text/javascript"
+                                                  },
+                                       "listen":  "test"
+                                   }
+                               ]
+                 },
+                 {
+                     "request":  {
+                                     "body":  {
+                                                  "raw":  "{\"name\":\"\",\"price\":-1,\"quantity\":5}",
+                                                  "options":  {
+                                                                  "raw":  {
+                                                                              "language":  "json"
+                                                                          }
+                                                              },
+                                                  "mode":  "raw"
+                                              },
+                                     "method":  "POST",
+                                     "url":  "{{base_url}}/api/products",
+                                     "header":  [
+                                                    {
+                                                        "key":  "Accept",
+                                                        "value":  "application/json"
+                                                    },
+                                                    {
+                                                        "key":  "Content-Type",
+                                                        "value":  "application/json"
+                                                    }
+                                                ]
+                                 },
+                     "name":  "09 Validation",
+                     "event":  [
+                                   {
+                                       "script":  {
+                                                      "exec":  [
+                                                                   "pm.test(\"HTTP 422\", () =\u003e pm.response.to.have.status(422));",
+                                                                   "pm.test(\"Erreurs\",()=\u003e{const e=pm.response.json().errors; pm.expect(e).to.have.property(\"name\"); pm.expect(e).to.have.property(\"price\"); });"
+                                                               ],
+                                                      "type":  "text/javascript"
+                                                  },
+                                       "listen":  "test"
+                                   }
+                               ]
+                 },
+                 {
+                     "request":  {
+                                     "method":  "DELETE",
+                                     "url":  "{{base_url}}/api/products/{{product_id}}",
+                                     "header":  [
+                                                    {
+                                                        "key":  "Accept",
+                                                        "value":  "application/json"
+                                                    }
+                                                ]
+                                 },
+                     "name":  "10 Supprimer",
+                     "event":  [
+                                   {
+                                       "script":  {
+                                                      "exec":  [
+                                                                   "pm.test(\"HTTP 204\", () =\u003e pm.response.to.have.status(204));",
+                                                                   "pm.test(\"Corps vide\",()=\u003epm.expect(pm.response.text()).to.eql(\"\"));"
+                                                               ],
+                                                      "type":  "text/javascript"
+                                                  },
+                                       "listen":  "test"
+                                   }
+                               ]
+                 },
+                 {
+                     "request":  {
+                                     "method":  "GET",
+                                     "url":  "{{base_url}}/api/products/{{product_id}}",
+                                     "header":  [
+                                                    {
+                                                        "key":  "Accept",
+                                                        "value":  "application/json"
+                                                    }
+                                                ]
+                                 },
+                     "name":  "11 Verifier suppression",
+                     "event":  [
+                                   {
+                                       "script":  {
+                                                      "exec":  [
+                                                                   "pm.test(\"HTTP 404\", () =\u003e pm.response.to.have.status(404));"
+                                                               ],
+                                                      "type":  "text/javascript"
+                                                  },
+                                       "listen":  "test"
+                                   }
+                               ]
+                 }
+             ]
+}
