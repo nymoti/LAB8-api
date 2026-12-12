@@ -42,5 +42,7 @@ class ProductApiTest extends TestCase
         $this->getJson('/api/products?page=1&sort=price&direction=desc')->assertOk()->assertJsonCount(10, 'data')->assertJsonPath('data.0.price', '120.00')->assertJsonPath('meta.total', 12);
         $this->getJson('/api/products?page=2&sort=price&direction=desc')->assertOk()->assertJsonCount(2, 'data')->assertJsonPath('meta.current_page', 2)->assertJsonPath('data.0.price', '20.00');
         $this->getJson('/api/products?name=Produit&price_min=30&price_max=50&sort=price&direction=asc')->assertOk()->assertJsonCount(3, 'data')->assertJsonPath('data.0.price', '30.00')->assertJsonPath('data.2.price', '50.00');
+        $this->getJson('/api/products?price_max=20')->assertOk()->assertJsonCount(2, 'data');
+        $this->getJson('/api/products?price_min=30&price_max=20')->assertUnprocessable()->assertJsonValidationErrors('price_max');
     }
 }

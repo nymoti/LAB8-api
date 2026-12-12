@@ -22,8 +22,8 @@ class ProductStoreRequest extends FormRequest
         return [
             'name'        => ['required', 'string', 'max:255'],
             'description' => ['nullable', 'string'],
-            'price'       => ['required', 'numeric', 'min:0'],
-            'quantity'    => ['required', 'integer', 'min:0'],
+            'price'       => ['required', 'numeric', 'min:0', 'max:999999.99'],
+            'quantity'    => ['required', 'integer', 'min:0', 'max:2147483647'],
             'category_id' => ['nullable', 'integer', 'exists:categories,id'],
         ];
     }

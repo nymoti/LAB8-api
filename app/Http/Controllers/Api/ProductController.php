@@ -21,7 +21,9 @@ class ProductController extends Controller
         $validated = $request->validate([
             'name'      => 'sometimes|string|max:255',
             'price_min' => 'sometimes|numeric|min:0',
-            'price_max' => 'sometimes|numeric|min:0|gte:price_min',
+            'price_max' => isset($request->price_min)
+                ? 'sometimes|numeric|min:0|gte:price_min'
+                : 'sometimes|numeric|min:0',
             'sort'      => 'sometimes|string',
             'direction' => 'sometimes|in:asc,desc',
             'page'      => 'sometimes|integer|min:1',
@@ -30,7 +32,7 @@ class ProductController extends Controller
         $query = Product::query();
 
         // Filtrage par nom (recherche partielle)
-        if (!empty($validated['name'])) {
+        if (isset($validated['name'])) {
             $query->where(
                 'name',
                 'like',
@@ -66,9 +68,7 @@ class ProductController extends Controller
         }
 
         // Tri secondaire par id pour des résultats stables
-        if (empty($appliedSorts)) {
-            $query->orderBy('id', 'asc');
-        } elseif (!in_array('id', $appliedSorts, true)) {
+        if (!in_array('id', $appliedSorts, true)) {
             $query->orderBy('id', 'asc');
         }
 

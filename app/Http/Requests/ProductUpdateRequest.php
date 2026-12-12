@@ -16,8 +16,8 @@ class ProductUpdateRequest extends FormRequest
         return [
             'name'        => 'sometimes|required|string|max:255',
             'description' => 'sometimes|nullable|string',
-            'price'       => 'sometimes|required|numeric|min:0',
-            'quantity'    => 'sometimes|required|integer|min:0',
+            'price'       => 'sometimes|required|numeric|min:0|max:999999.99',
+            'quantity'    => 'sometimes|required|integer|min:0|max:2147483647',
             'category_id' => 'sometimes|nullable|integer|exists:categories,id',
         ];
     }
